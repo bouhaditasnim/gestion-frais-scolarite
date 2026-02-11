@@ -1,0 +1,1 @@
+import{G as t}from"./chunk-PYO6PRM2.js";var e=class i{transform(r){return r==null?"0,00 DT":(typeof r=="string"?parseFloat(r):r).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" DT"}static \u0275fac=function(n){return new(n||i)};static \u0275pipe=t({name:"currency",type:i,pure:!0})};export{e as a};

@@ -1,0 +1,129 @@
+<div class="dashboard-layout">
+  <app-sidebar></app-sidebar>
+
+  <div class="main-content">
+    <div class="page-header">
+      <div>
+        <h1>Ma situation financière</h1>
+        <p class="subtitle">Année scolaire {{ situation?.annee }}</p>
+      </div>
+      <button class="btn-refresh" (click)="refresh()" [disabled]="loading">
+        <i class="fas fa-sync-alt" [class.fa-spin]="loading"></i>
+      </button>
+    </div>
+
+    @if (loading) {
+      <div class="loading">
+        <div class="spinner"></div>
+        <p>Chargement...</p>
+      </div>
+    }
+
+    @if (error && !loading) {
+      <div class="error-message">
+        <i class="fas fa-exclamation-circle"></i>
+        <p>{{ error }}</p>
+      </div>
+    }
+
+    @if (situation && !loading) {
+      <div class="summary-section">
+        <div class="summary-card">
+          <div class="summary-label">Total à payer</div>
+          <div class="summary-value">{{ formatMontant(situation.montantTotal) }}</div>
+        </div>
+
+        <div class="summary-card highlight">
+          <div class="summary-label">Déjà payé</div>
+          <div class="summary-value">{{ formatMontant(situation.totalPaye) }}</div>
+          <div class="summary-percentage">{{ pourcentagePaye }}%</div>
+        </div>
+
+        <div class="summary-card" [class.warning]="situation.resteAPayer > 0">
+          <div class="summary-label">Reste à payer</div>
+          <div class="summary-value">{{ formatMontant(situation.resteAPayer) }}</div>
+          @if (situation.resteAPayer === 0) {
+            <div class="status-badge success">
+              <i class="fas fa-check-circle"></i> Soldé
+            </div>
+          } @else {
+            <div class="status-badge warning">
+              <i class="fas fa-exclamation-triangle"></i> En attente
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="progress-header">
+          <span>Progression</span>
+          <span class="progress-percent">{{ pourcentagePaye }}%</span>
+        </div>
+        <div class="progress-bar">
+          <div
+            class="progress-fill"
+            [style.width.%]="pourcentagePaye"
+            [class.complete]="pourcentagePaye === 100">
+          </div>
+        </div>
+      </div>
+
+      <div class="history-section">
+        <div class="section-header">
+          <h2>Historique des paiements</h2>
+          <span class="count">{{ situation.historiquePaiements.length }}</span>
+        </div>
+
+        @if (situation.historiquePaiements.length > 0) {
+          <div class="table-container">
+            <table class="simple-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Montant</th>
+                  <th>Mode de paiement</th>
+                  <th>Référence</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (paiement of situation.historiquePaiements; track paiement.id) {
+                  <tr>
+                    <td>{{ formatDate(paiement.datePaiement) }}</td>
+                    <td class="amount">{{ formatMontant(paiement.montant) }}</td>
+                    <td>
+                      <span class="payment-mode">{{ paiement.modePaiement }}</span>
+                    </td>
+                    <td class="reference">#{{ paiement.id }}</td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td><strong>Total payé</strong></td>
+                  <td colspan="3" class="amount total">
+                    <strong>{{ formatMontant(situation.totalPaye) }}</strong>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        } @else {
+          <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <p>Aucun paiement enregistré</p>
+          </div>
+        }
+      </div>
+
+      @if (situation.resteAPayer > 0) {
+        <div class="alert-box">
+          <i class="fas fa-info-circle"></i>
+          <div>
+            <strong>Paiement en attente</strong>
+            <p>Il vous reste {{ formatMontant(situation.resteAPayer) }} à régler. Veuillez contacter le service de scolarité.</p>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</div>

@@ -1,0 +1,99 @@
+.page-container {
+  display: flex;
+  min-height: 100vh;
+  background: #f8f9fa;
+}
+
+.main-content {
+  flex: 1;
+  margin-left: 280px;
+  padding: 2rem;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e0e0e0;
+  padding-bottom: 1rem;
+  margin-bottom: 2rem;
+}
+
+.btn-back {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  background: white;
+  cursor: pointer;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #e0e0e0;
+  margin-bottom: 1.5rem;
+}
+
+.card-header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.card-body {
+  padding: 1.5rem;
+}
+
+.profile-avatar {
+  width: 90px;
+  height: 90px;
+  background: #212529;
+  color: white;
+  border-radius: 50%;
+  font-size: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+}
+
+.financial-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75rem;
+  border-radius: 6px;
+  background: #f8f9fa;
+  margin-bottom: 0.5rem;
+}
+
+.financial-item.success { background: #d4edda; }
+.financial-item.danger { background: #f8d7da; }
+
+.progress-bar-container {
+  height: 10px;
+  background: #e9ecef;
+  border-radius: 5px;
+}
+
+.progress-bar {
+  height: 100%;
+  background: #212529;
+}
+
+.payment-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.75rem;
+  background: #f8f9fa;
+  border-radius: 6px;
+  margin-bottom: 0.5rem;
+}
+
+.payments-total {
+  display: flex;
+  justify-content: space-between;
+  background: #212529;
+  color: white;
+  padding: 1rem;
+  border-radius: 6px;
+}

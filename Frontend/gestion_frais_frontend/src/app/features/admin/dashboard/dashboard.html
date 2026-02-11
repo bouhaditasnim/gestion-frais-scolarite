@@ -1,0 +1,271 @@
+<div class="dashboard-layout">
+  <!-- Sidebar -->
+  <app-sidebar></app-sidebar>
+
+  <!-- Contenu principal -->
+  <div class="main-content">
+    <!-- Header avec bouton refresh -->
+    <div class="page-header">
+      <div>
+        <h1>
+          <i class="fas fa-chart-line me-2"></i>
+          Tableau de bord
+        </h1>
+        <p class="text-muted">Vue d'ensemble de la gestion des frais de scolarité</p>
+      </div>
+      <button class="btn btn-primary" (click)="refresh()" [disabled]="loading">
+        <i class="fas fa-sync-alt" [class.fa-spin]="loading"></i>
+        <span class="ms-2">Actualiser</span>
+      </button>
+    </div>
+
+    <!-- Chargement -->
+    @if (loading) {
+      <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Chargement...</span>
+        </div>
+        <p class="mt-3 text-muted">Chargement des données...</p>
+      </div>
+    }
+
+    <!-- Erreur -->
+    @if (error && !loading) {
+      <div class="alert alert-danger">
+        <i class="fas fa-exclamation-circle me-2"></i>
+        {{ error }}
+      </div>
+    }
+
+    <!-- Contenu -->
+    @if (statistiques && !loading) {
+      <!-- Cartes de statistiques -->
+      <div class="row g-4 mb-4">
+        <!-- Total étudiants -->
+        <div class="col-md-6 col-lg-3">
+          <div class="stat-card card-blue">
+            <div class="stat-icon">
+              <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-details">
+              <h3>{{ statistiques.totalEtudiants }}</h3>
+              <p>Étudiants inscrits</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Étudiants à jour -->
+        <div class="col-md-6 col-lg-3">
+          <div class="stat-card card-green">
+            <div class="stat-icon">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-details">
+              <h3>{{ statistiques.etudiantsAJour }}</h3>
+              <p>À jour ({{ pourcentageAJour }}%)</p>
+              <div class="progress mt-2" style="height: 4px;">
+                <div class="progress-bar bg-success" [style.width.%]="pourcentageAJour"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Étudiants en retard -->
+        <div class="col-md-6 col-lg-3">
+          <div class="stat-card card-red">
+            <div class="stat-icon">
+              <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-details">
+              <h3>{{ statistiques.etudiantsEnRetard }}</h3>
+              <p>En retard ({{ pourcentageEnRetard }}%)</p>
+              <div class="progress mt-2" style="height: 4px;">
+                <div class="progress-bar bg-danger" [style.width.%]="pourcentageEnRetard"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Montant encaissé -->
+        <div class="col-md-6 col-lg-3">
+          <div class="stat-card card-purple">
+            <div class="stat-icon">
+              <i class="fas fa-coins"></i>
+            </div>
+            <div class="stat-details">
+              <h3>{{ tauxRecouvrement }}%</h3>
+              <p>Taux de recouvrement</p>
+              <div class="progress mt-2" style="height: 4px;">
+                <div class="progress-bar" [ngClass]="getProgressBarClass()" [style.width.%]="tauxRecouvrement"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Informations financières -->
+      <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+          <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h5>
+                <i class="fas fa-wallet me-2"></i>
+                Situation financière - Année {{ statistiques.anneeActive }}
+              </h5>
+              <span class="badge bg-primary">En cours</span>
+            </div>
+            <div class="card-body">
+              <div class="row g-4">
+                <div class="col-md-4">
+                  <div class="info-box info-box-primary">
+                    <div class="info-icon">
+                      <i class="fas fa-file-invoice-dollar"></i>
+                    </div>
+                    <div class="info-content">
+                      <small class="text-muted">Montant total attendu</small>
+                      <h4 class="text-primary mb-0">{{ formatMontant(statistiques.montantTotalAttendu) }}</h4>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="info-box info-box-success">
+                    <div class="info-icon">
+                      <i class="fas fa-check-double"></i>
+                    </div>
+                    <div class="info-content">
+                      <small class="text-muted">Montant encaissé</small>
+                      <h4 class="text-success mb-0">{{ formatMontant(statistiques.montantTotalEncaisse) }}</h4>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="info-box info-box-danger">
+                    <div class="info-icon">
+                      <i class="fas fa-hourglass-half"></i>
+                    </div>
+                    <div class="info-content">
+                      <small class="text-muted">Reste à encaisser</small>
+                      <h4 class="text-danger mb-0">{{ formatMontant(statistiques.montantRestant) }}</h4>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Barre de progression améliorée -->
+              <div class="mt-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="text-muted fw-semibold">Progression des encaissements</span>
+                  <div>
+                    <span class="badge" [ngClass]="getProgressBarClass()">{{ tauxRecouvrement }}%</span>
+                  </div>
+                </div>
+                <div class="progress" style="height: 30px;">
+                  <div
+                    class="progress-bar progress-bar-striped progress-bar-animated"
+                    [ngClass]="getProgressBarClass()"
+                    role="progressbar"
+                    [style.width.%]="pourcentageEncaisse"
+                    [attr.aria-valuenow]="pourcentageEncaisse"
+                    aria-valuemin="0"
+                    aria-valuemax="100">
+                    <strong>{{ formatMontant(statistiques.montantTotalEncaisse) }}</strong>
+                  </div>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                  <small class="text-muted">0 TND</small>
+                  <small class="text-muted">{{ formatMontant(statistiques.montantTotalAttendu) }}</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+      </div>
+
+      <!-- Étudiants en retard -->
+      @if (etudiantsEnRetard.length > 0) {
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5>
+              <i class="fas fa-exclamation-circle me-2 text-danger"></i>
+              Étudiants en retard de paiement
+              <span class="badge bg-danger ms-2">{{ statistiques!.etudiantsEnRetard }}</span>
+            </h5>
+            <a routerLink="/admin/etudiants" class="btn btn-sm btn-outline-primary">
+              <i class="fas fa-list me-1"></i>
+              Voir tous
+            </a>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover table-striped mb-0">
+                <thead>
+                  <tr>
+                    <th width="10%">Matricule</th>
+                    <th width="25%">Nom complet</th>
+                    <th width="10%" class="text-center">Année</th>
+                    <th width="15%" class="text-end">Montant dû</th>
+                    <th width="15%" class="text-end">Payé</th>
+                    <th width="15%" class="text-end">Reste</th>
+                    <th width="10%" class="text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (etudiant of etudiantsEnRetard; track etudiant.id) {
+                    <tr>
+                      <td>
+                        <span class="badge bg-secondary">{{ etudiant.matricule }}</span>
+                      </td>
+                      <td>
+                        <div class="d-flex align-items-center">
+                          <div class="avatar-circle me-2">
+                            {{ etudiant.prenom.charAt(0) }}{{ etudiant.nom.charAt(0) }}
+                          </div>
+                          <strong>{{ etudiant.prenom }} {{ etudiant.nom }}</strong>
+                        </div>
+                      </td>
+                      <td class="text-center">
+                        <span class="badge bg-info">{{ etudiant.annee }}</span>
+                      </td>
+                      <td class="text-end">{{ formatMontant(etudiant.montantTotal) }}</td>
+                      <td class="text-end">
+                        <span class="text-success fw-semibold">{{ formatMontant(etudiant.totalPaye) }}</span>
+                      </td>
+                      <td class="text-end">
+                        <span class="text-danger fw-bold">{{ formatMontant(etudiant.resteAPayer) }}</span>
+                      </td>
+                      <td class="text-center">
+                        <a
+                          [routerLink]="['/admin/etudiants', etudiant.id]"
+                          class="btn btn-sm btn-outline-primary"
+                          title="Voir détails">
+                          <i class="fas fa-eye"></i>
+                        </a>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+          @if (statistiques!.etudiantsEnRetard > 5) {
+            <div class="card-footer text-center bg-light">
+              <small class="text-muted">
+                Affichage de 5 étudiants sur {{ statistiques!.etudiantsEnRetard }} en retard
+              </small>
+            </div>
+          }
+        </div>
+      } @else if (!loading && statistiques) {
+        <div class="card">
+          <div class="card-body text-center py-5">
+            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+            <h5>Aucun étudiant en retard !</h5>
+            <p class="text-muted">Tous les étudiants sont à jour dans leurs paiements.</p>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</div>

@@ -1,0 +1,51 @@
+<div class="sidebar">
+  <!-- En-tête de la sidebar -->
+  <div class="sidebar-header">
+    <i class="fas fa-university"></i>
+    <h4>Gestion Scolarité</h4>
+  </div>
+
+  <!-- Informations utilisateur -->
+  @if (currentUser) {
+    <div class="user-info">
+      <div class="user-avatar">
+        <i class="fas fa-user-circle"></i>
+      </div>
+      <div class="user-details">
+        <h6>{{ currentUser.prenom }} {{ currentUser.nom }}</h6>
+        <span class="badge" [class.badge-admin]="currentUser.role === 'ADMIN'"
+              [class.badge-etudiant]="currentUser.role === 'ETUDIANT'">
+          {{ currentUser.role === 'ADMIN' ? 'Administrateur' : 'Étudiant' }}
+        </span>
+        @if (currentUser.matricule) {
+          <small class="text-muted d-block mt-1">{{ currentUser.matricule }}</small>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Menu de navigation -->
+  <nav class="sidebar-nav">
+    <ul class="nav-list">
+      @for (item of menuItems; track item.route) {
+        <li class="nav-item">
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            class="nav-link">
+            <i class="fas {{ item.icon }}"></i>
+            <span>{{ item.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <!-- Bouton de déconnexion -->
+  <div class="sidebar-footer">
+    <button class="btn btn-logout" (click)="logout()">
+      <i class="fas fa-sign-out-alt"></i>
+      <span>Déconnexion</span>
+    </button>
+  </div>
+</div>

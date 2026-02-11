@@ -1,0 +1,237 @@
+<div class="page-container">
+  <app-sidebar></app-sidebar>
+
+  <main class="main-content">
+    <!-- Header -->
+    <header class="page-header">
+      <div class="header-left">
+        <h1 class="page-title">
+          <i class="fas fa-file-invoice-dollar me-2"></i>Gestion des Frais Scolaires
+        </h1>
+        <p class="page-subtitle">Définir les montants des frais par année scolaire</p>
+      </div>
+    </header>
+
+    <!-- Messages -->
+    <div *ngIf="success" class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="fas fa-check-circle me-2"></i>
+      {{ successMessage }}
+      <button type="button" class="btn-close" (click)="success = false"></button>
+    </div>
+
+    <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="fas fa-exclamation-triangle me-2"></i>
+      {{ errorMessage }}
+      <button type="button" class="btn-close" (click)="error = false"></button>
+    </div>
+
+    <div class="row g-4">
+      <!-- Formulaire -->
+      <div class="col-lg-5">
+        <div class="card shadow-sm">
+          <div class="card-header bg-white border-bottom">
+            <h3 class="card-title mb-0">
+              <i class="fas" [ngClass]="editMode ? 'fa-edit' : 'fa-plus-circle'"></i>
+              {{ editMode ? 'Modifier les Frais' : 'Nouveau Frais' }}
+            </h3>
+          </div>
+          <div class="card-body">
+            <form (ngSubmit)="onSubmit()" #fraisForm="ngForm" autocomplete="off">
+
+              <!-- Année -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">
+                  <i class="fas fa-calendar me-2"></i>Année Scolaire
+                  <span class="text-danger">*</span>
+                </label>
+                <select
+                  class="form-select"
+                  [(ngModel)]="frais.annee"
+                  name="annee"
+                  required
+                  [disabled]="editMode"
+                  [class.is-invalid]="error && frais.annee === 0">
+                  <option [ngValue]="0">-- Sélectionner une année --</option>
+                  <option *ngFor="let annee of anneesDisponibles" [value]="annee">
+                    {{ formatYear(annee) }}
+                  </option>
+                </select>
+                <div class="form-text text-muted" *ngIf="editMode">
+                  <i class="fas fa-info-circle me-1"></i>
+                  L'année ne peut pas être modifiée
+                </div>
+              </div>
+
+              <!-- Montant -->
+              <div class="mb-4">
+                <label class="form-label fw-semibold">
+                  <i class="fas fa-money-bill-wave me-2"></i>Montant Annuel (DT)
+                  <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <input
+                    type="number"
+                    class="form-control"
+                    [(ngModel)]="frais.montantTotal"
+                    name="montant"
+                    placeholder="0.00"
+                    step="0.01"
+                    min="0.01"
+                    max="100000"
+                    required
+                    [class.is-invalid]="error && frais.montantTotal <= 0">
+                  <span class="input-group-text">DT</span>
+                </div>
+                <div class="form-text text-muted">
+                  <i class="fas fa-info-circle me-1"></i>
+                  Montant des frais de scolarité pour l'année complète
+                </div>
+              </div>
+
+              <!-- Info Preview -->
+              <div class="card border-primary mb-4" *ngIf="frais.annee > 0 && frais.montantTotal > 0">
+                <div class="card-header bg-primary bg-opacity-10 border-primary">
+                  <h6 class="mb-0">
+                    <i class="fas fa-eye me-2"></i>Aperçu
+                  </h6>
+                </div>
+                <div class="card-body">
+                  <div class="row g-2">
+                    <div class="col-6">
+                      <small class="text-muted d-block">Année scolaire</small>
+                      <strong>{{ formatYear(frais.annee) }}</strong>
+                    </div>
+                    <div class="col-6">
+                      <small class="text-muted d-block">Montant annuel</small>
+                      <strong class="text-primary">{{ frais.montantTotal | currency }}</strong>
+                    </div>
+                    <div class="col-6">
+                      <small class="text-muted d-block">Par semestre</small>
+                      <strong>{{ (frais.montantTotal / 2) | currency }}</strong>
+                    </div>
+                    <div class="col-6">
+                      <small class="text-muted d-block">Par mois (9 mois)</small>
+                      <strong>{{ (frais.montantTotal / 9) | currency }}</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Boutons -->
+              <div class="d-flex gap-2">
+                <button
+                  type="button"
+                  class="btn btn-outline-secondary flex-grow-1"
+                  (click)="resetForm()"
+                  [disabled]="isLoading">
+                  <i class="fas fa-times me-2"></i>
+                  {{ editMode ? 'Annuler' : 'Réinitialiser' }}
+                </button>
+                <button
+                  type="submit"
+                  class="btn btn-primary flex-grow-1"
+                  [disabled]="isLoading || fraisForm.invalid">
+                  <span *ngIf="!isLoading">
+                    <i class="fas" [ngClass]="editMode ? 'fa-save' : 'fa-plus'"></i>
+                    {{ editMode ? 'Modifier' : 'Créer' }}
+                  </span>
+                  <span *ngIf="isLoading">
+                    <i class="fas fa-spinner fa-spin me-2"></i>
+                    {{ editMode ? 'Modification...' : 'Création...' }}
+                  </span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Liste des Frais -->
+      <div class="col-lg-7">
+        <div class="card shadow-sm">
+          <div class="card-header bg-white border-bottom">
+            <div class="d-flex justify-content-between align-items-center">
+              <h3 class="card-title mb-0">
+                <i class="fas fa-list me-2"></i>Historique des Frais
+              </h3>
+              <span class="badge bg-light text-dark">
+                {{ fraisList.length }} année{{ fraisList.length > 1 ? 's' : '' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="card-body p-0">
+            <!-- Loading -->
+            <div *ngIf="isLoadingList" class="text-center py-5">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Chargement...</span>
+              </div>
+              <p class="text-muted mt-2">Chargement des frais...</p>
+            </div>
+
+            <!-- Liste -->
+            <div *ngIf="!isLoadingList" class="list-group list-group-flush">
+              <!-- Message si vide -->
+              <div *ngIf="fraisList.length === 0" class="text-center py-5">
+                <i class="fas fa-inbox fa-3x text-muted mb-3 opacity-50"></i>
+                <h5 class="text-muted mb-2">Aucun frais enregistré</h5>
+                <p class="text-muted">Commencez par créer un nouveau frais</p>
+              </div>
+
+              <!-- Items -->
+              <div *ngFor="let item of fraisList"
+                   class="list-group-item list-group-item-action"
+                   [class.bg-light]="isCurrentYear(item.annee)">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <div class="d-flex align-items-center mb-1">
+                      <h6 class="mb-0 me-2">
+                        <i class="fas fa-calendar-alt text-primary me-2"></i>
+                        {{ formatYear(item.annee) }}
+                      </h6>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                      <div>
+                        <small class="text-muted">Montant total</small>
+                        <div class="fw-bold text-primary fs-5">{{ item.montantTotal | currency }}</div>
+                      </div>
+                      <div>
+                        <small class="text-muted">Étudiants</small>
+                        <div class="fw-semibold">{{ item.nombreEtudiants || 0 }}</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="btn-group">
+                    <button
+                      class="btn btn-sm btn-outline-primary"
+                      (click)="editFrais(item)"
+                      title="Modifier">
+                      <i class="fas fa-edit"></i>
+                      <span class="d-none d-md-inline ms-1">Modifier</span>
+                    </button>
+                    <button
+                      class="btn btn-sm btn-outline-danger"
+                      (click)="deleteFrais(item)"
+                      [disabled]="!canDelete(item)"
+                      [title]="canDelete(item) ? 'Supprimer' : 'Impossible de supprimer (étudiants associés)'">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="card-footer bg-white border-top" *ngIf="fraisList.length > 0">
+            <small class="text-muted">
+              <i class="fas fa-info-circle me-1"></i>
+              {{ fraisList.length }} année{{ fraisList.length > 1 ? 's' : '' }} scolaire{{ fraisList.length > 1 ? 's' : '' }} configurée{{ fraisList.length > 1 ? 's' : '' }}
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

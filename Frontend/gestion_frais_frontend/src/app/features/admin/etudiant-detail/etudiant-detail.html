@@ -1,0 +1,178 @@
+<div class="page-container">
+  <app-sidebar></app-sidebar>
+
+  <main class="main-content">
+
+    <!-- Header -->
+    <header class="page-header">
+      <div class="header-left">
+        <button class="btn-back" (click)="goBack()">
+          <i class="fas fa-arrow-left"></i>
+        </button>
+
+        <div>
+          <h1 class="page-title">
+            <i class="fas fa-user-graduate me-2"></i>
+            Détails de l'Étudiant
+          </h1>
+
+          <p class="page-subtitle" *ngIf="etudiant">
+            {{ etudiant.matricule }} — {{ etudiant.nom }} {{ etudiant.prenom }}
+          </p>
+        </div>
+      </div>
+
+    </header>
+
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="loading-section">
+      <div class="spinner"></div>
+      <p>Chargement des informations...</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="hasError && !isLoading" class="error-card">
+      <i class="fas fa-exclamation-triangle"></i>
+      <div>
+        <h3>Erreur</h3>
+        <p>{{ errorMessage }}</p>
+        <button class="btn btn-primary mt-2" (click)="goBack()">
+          Retour
+        </button>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div *ngIf="!isLoading && !hasError && etudiant" class="detail-content">
+      <div class="row g-4">
+
+        <!-- LEFT -->
+        <div class="col-lg-4">
+
+          <!-- Profile -->
+          <div class="card profile-card">
+            <div class="card-body text-center">
+              <div class="profile-avatar">
+                {{ etudiant.prenom.charAt(0) }}{{ etudiant.nom.charAt(0) }}
+              </div>
+
+              <h3 class="profile-name">
+                {{ etudiant.nom }} {{ etudiant.prenom }}
+              </h3>
+
+              <p class="profile-matricule">{{ etudiant.matricule }}</p>
+
+              <p class="profile-email">
+                <i class="fas fa-envelope me-2"></i>
+                {{ etudiant.email }}
+              </p>
+
+              <p class="profile-annee">
+                <i class="fas fa-calendar-alt me-2"></i>
+                Année {{ etudiant.annee }}
+              </p>
+
+              <span class="badge badge-lg" [ngClass]="getEtatClass()">
+                <i class="fas" [ngClass]="getEtatIcon()"></i>
+                {{ etudiant.etatFinancier }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Financial -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i class="fas fa-chart-pie me-2"></i>
+                Situation Financière
+              </h3>
+            </div>
+
+            <div class="card-body">
+              <div class="financial-item">
+                <span>Frais Total</span>
+                <strong>{{ etudiant.montantTotal | currency }}</strong>
+              </div>
+
+              <div class="financial-item success">
+                <span>Total Payé</span>
+                <strong>{{ etudiant.totalPaye | currency }}</strong>
+              </div>
+
+              <div class="financial-item danger">
+                <span>Reste à Payer</span>
+                <strong>{{ etudiant.resteAPayer | currency }}</strong>
+              </div>
+
+              <div class="progress-section">
+                <div class="progress-label">
+                  <span>Progression</span>
+                  <span>{{ getPourcentagePaye() | number:'1.0-0' }}%</span>
+                </div>
+
+                <div class="progress-bar-container">
+                  <div class="progress-bar"
+                       [style.width.%]="getPourcentagePaye()">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT -->
+        <div class="col-lg-8">
+
+          <!-- Payments -->
+          <div class="card payments-card">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i class="fas fa-history me-2"></i>
+                Historique des Paiements
+              </h3>
+
+              <button class="btn btn-sm btn-primary" (click)="ajouterPaiement()">
+                Ajouter
+              </button>
+            </div>
+
+            <div class="card-body">
+
+              <div *ngIf="isLoadingPaiements" class="text-center py-4">
+                <div class="spinner-sm"></div>
+              </div>
+
+              <div *ngIf="!isLoadingPaiements && paiements.length === 0"
+                   class="empty-state">
+                <p>Aucun paiement enregistré</p>
+              </div>
+
+              <div *ngFor="let paiement of paiements" class="payment-item">
+                <div class="payment-details">
+                  <strong>{{ paiement.modePaiement }}</strong>
+                  <div class="text-muted">
+                    {{ paiement.datePaiement | date:'dd/MM/yyyy' }}
+                  </div>
+                </div>
+
+                <div class="payment-amount">
+                  {{ paiement.montant | currency }}
+                </div>
+              </div>
+
+              <div *ngIf="paiements.length > 0" class="payments-total">
+                <span>Total</span>
+                <strong>{{ getTotalPaiements() | currency }}</strong>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
